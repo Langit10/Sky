@@ -1,267 +1,59 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import {
-  ArrowDown, ArrowRight, ArrowUpRight, ArrowUp, Play, Pause, Volume2,
-  VolumeX, Music2, Menu, X, Code2, Gamepad2, GraduationCap, Trophy,
-  Mail, Instagram, Sparkles, ExternalLink, Github, Globe2, ChevronRight
-} from 'lucide-react'
+import { ArrowDown, ArrowUpRight, ArrowUp, Play, Pause, Volume2, VolumeX, Menu, X, Code2, Gamepad2, GraduationCap, Trophy, Mail, Instagram, Sparkles, Github, ChevronRight } from 'lucide-react'
 
-const albumArt = 'https://www.justinbiebermusic.com/wp-content/uploads/sites/1950/2019/11/release_201911_4854f936fa3c83b387853a7ab906b26cfd6d4366.jpg'
+const nav = ['Home','About','Education','Skills','Achievements','Games','Projects','Contact']
 const games = [
-  {
-    name: 'Mobile Legends: Bang Bang',
-    short: 'MLBB',
-    category: 'MOBA · Competitive',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/8/8e/Mobile_Legends_Logo.webp',
-    fallback: 'ML',
-    description: 'A competitive game that brings together strategy, teamwork, and quick decisions.'
-  },
-  {
-    name: 'Roblox',
-    short: 'ROBLOX',
-    category: 'Gaming · Creation',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/7/7e/Roblox_Logo_2025.png',
-    fallback: 'R',
-    description: 'A creative platform where I explore different worlds and interactive experiences.'
-  },
-  {
-    name: 'Growtopia',
-    short: 'GROWTOPIA',
-    category: 'Sandbox · Scripting',
-    logo: 'https://www.growtopiagame.com/resources/assets/images/logo_header.png',
-    fallback: 'GT',
-    description: 'A sandbox world that inspires experimentation, creativity, and scripting.'
-  }
+  { name:'Mobile Legends: Bang Bang', type:'MOBA · Competitive', logo:'https://upload.wikimedia.org/wikipedia/commons/8/8e/Mobile_Legends_Logo.webp', text:'Strategy, teamwork, and quick decisions.' },
+  { name:'Roblox', type:'Gaming · Creation', logo:'https://upload.wikimedia.org/wikipedia/commons/7/7e/Roblox_Logo_2025.png', text:'Exploring worlds and interactive experiences.' },
+  { name:'Growtopia', type:'Sandbox · Scripting', logo:'https://www.growtopiagame.com/resources/assets/images/logo_header.png', text:'A sandbox that inspires experimentation and scripting.' }
 ]
-
-const navItems = ['Home', 'About', 'Education', 'Skills', 'Achievements', 'Games', 'Projects', 'Contact']
-
-function Reveal({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+const projects = [
+  ['01','ROBLOX · LUA','Roblox Scripts','Exploring scripting and experimenting with interactive game systems.'],
+  ['02','GROWTOPIA · LUA','Growtopia Scripts','Learning through scripting experiments and programming concepts.'],
+  ['03','GAME DEVELOPMENT','An Original Online Game','A future ambition to build an original game and bring a new idea to life.']
+]
+function Reveal({children, delay=0, className=''}:{children:React.ReactNode;delay?:number;className?:string}) {
   const reduce = useReducedMotion()
-  return <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }} transition={{ duration: reduce ? 0 : 0.75, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
+  return <motion.div className={className} initial={reduce?false:{opacity:0,y:26}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.14}} transition={{duration:reduce?0:.72,delay,ease:[.22,1,.36,1]}}>{children}</motion.div>
 }
-
-function SectionHeading({ eyebrow, title, number }: { eyebrow: string; title: string; number: string }) {
-  return <div className="section-heading"><div className="section-kicker"><span>{number}</span><i />{eyebrow}</div><h2>{title}</h2></div>
+function Heading({n,kicker,title}:{n:string;kicker:string;title:string}) {
+  return <div className="section-heading"><span className="eyebrow"><i/>{n} / {kicker}</span><h2>{title}</h2></div>
 }
-
-function App() {
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const [entered, setEntered] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(false)
-  const [volume, setVolume] = useState(0.42)
-  const [progress, setProgress] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [current, setCurrent] = useState(0)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [active, setActive] = useState('Home')
-  const [scrolled, setScrolled] = useState(false)
-  const [logoErrors, setLogoErrors] = useState<string[]>([])
+export default function App() {
+  const audio = useRef<HTMLAudioElement>(null)
   const reduce = useReducedMotion()
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 28)
-      const sections = navItems.map(n => document.getElementById(n.toLowerCase()))
-      let currentSection = 'Home'
-      sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.42) currentSection = navItems[i] })
-      setActive(currentSection)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    const a = audioRef.current
-    if (!a) return
-    a.volume = volume
-    a.muted = muted
-  }, [volume, muted])
-
-  useEffect(() => {
-    const a = audioRef.current
-    if (!a) return
-    const time = () => { setCurrent(a.currentTime || 0); setDuration(a.duration || 0); setProgress(a.duration ? (a.currentTime / a.duration) * 100 : 0) }
-    const meta = () => setDuration(a.duration || 0)
-    const ended = () => setPlaying(false)
-    a.addEventListener('timeupdate', time)
-    a.addEventListener('loadedmetadata', meta)
-    a.addEventListener('ended', ended)
-    return () => { a.removeEventListener('timeupdate', time); a.removeEventListener('loadedmetadata', meta); a.removeEventListener('ended', ended) }
-  }, [])
-
-  const startExperience = async () => {
-    setEntered(true)
-    window.setTimeout(() => document.getElementById('home')?.scrollIntoView({ behavior: 'smooth' }), 100)
-    const a = audioRef.current
-    if (a) {
-      try { await a.play(); setPlaying(true) } catch { setPlaying(false) }
-    }
-  }
-
-  const togglePlay = async () => {
-    const a = audioRef.current
-    if (!a) return
-    if (a.paused) { try { await a.play(); setPlaying(true) } catch { setPlaying(false) } }
-    else { a.pause(); setPlaying(false) }
-  }
-
-  const seek = (value: number) => {
-    const a = audioRef.current
-    if (a && Number.isFinite(a.duration)) a.currentTime = (value / 100) * a.duration
-  }
-
-  const goTo = (item: string) => {
-    setMenuOpen(false)
-    document.getElementById(item.toLowerCase())?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
-  }
-
-  const formatTime = (seconds: number) => {
-    if (!Number.isFinite(seconds)) return '0:00'
-    return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
-  }
-
-  return (
-    <div className="site-shell">
-      <audio ref={audioRef} src="/audio/Overboard.mp3" preload="metadata" />
-      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-      <div className="cloud cloud-a" /><div className="cloud cloud-b" /><div className="cloud cloud-c" />
-
-      <AnimatePresence>
-        {!entered && <motion.div className="welcome-screen" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.025, filter: 'blur(12px)' }} transition={{ duration: 0.9, ease: 'easeInOut' }}>
-          <div className="welcome-orbit orbit-one" /><div className="welcome-orbit orbit-two" />
-          <div className="welcome-content">
-            <motion.div className="welcome-mark" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 1 }}>S<span>K</span>Y</motion.div>
-            <motion.div className="welcome-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.5, duration: 1 }} />
-            <motion.p className="welcome-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65 }}>A PERSONAL DIGITAL SPACE</motion.p>
-            <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.9 }}>WELCOME TO<br/><em>MY SKY</em></motion.h1>
-            <motion.p className="welcome-quote" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05 }}>Every horizon is the beginning of a new possibility.</motion.p>
-            <motion.button className="enter-button" onClick={startExperience} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25 }} whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
-              <span>ENTER EXPERIENCE</span><ArrowRight size={17}/>
-            </motion.button>
-            <motion.span className="welcome-foot" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}>SCROLL INTO MY WORLD</motion.span>
-          </div>
-          <div className="welcome-bottom"><span>BOGOR, INDONESIA</span><span>EST. 2026</span></div>
-        </motion.div>}
-      </AnimatePresence>
-
-      <header className={`navbar ${scrolled ? 'navbar-glass' : ''}`}>
-        <button className="brand" onClick={() => goTo('Home')} aria-label="Go to home"><span>SKY</span><small>PERSONAL PORTFOLIO</small></button>
-        <nav className="desktop-nav">
-          {navItems.map(item => <button key={item} className={active === item ? 'nav-link active' : 'nav-link'} onClick={() => goTo(item)}>{item}</button>)}
-        </nav>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
-      </header>
-      <AnimatePresence>{menuOpen && <motion.div className="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{navItems.map(item => <button key={item} onClick={() => goTo(item)}>{item}<ArrowUpRight size={15}/></button>)}</motion.div>}</AnimatePresence>
-
-      <main>
-        <section className="hero section-wrap" id="home">
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <Reveal><div className="eyebrow"><span className="eyebrow-dot"/> HELLO, I'M <span className="eyebrow-rule"/></div></Reveal>
-              <Reveal delay={0.08}><h1 className="hero-title">Langit Aqila<br/><em>Alambana.</em></h1></Reveal>
-              <Reveal delay={0.16}><p className="hero-role">ASPIRING GAME DEVELOPER <span>·</span> CODING ENTHUSIAST <span>·</span> STUDENT</p></Reveal>
-              <Reveal delay={0.24}><p className="hero-description">A curious mind exploring the worlds of programming, gaming, and technology — one idea at a time.</p></Reveal>
-              <Reveal delay={0.32}><div className="hero-actions"><button className="button-primary" onClick={() => goTo('About')}>Explore my journey <ArrowDown size={16}/></button><button className="button-text" onClick={() => goTo('Projects')}>Discover my projects <ArrowUpRight size={16}/></button></div></Reveal>
-            </div>
-            <Reveal delay={0.2} className="hero-art-wrap">
-              <div className="hero-art">
-                <div className="sun-disc"/><div className="art-horizon horizon-one"/><div className="art-horizon horizon-two"/>
-                <div className="art-caption"><span>01 / THE BEGINNING</span><strong>Beyond the<br/><em>ordinary.</em></strong><small>FREEDOM · CURIOSITY · CREATION</small></div>
-                <div className="art-coordinate">06° 35' S<br/>106° 48' E</div>
-                <div className="art-star star-one">✳</div><div className="art-star star-two">✧</div>
-              </div>
-            </Reveal>
-          </div>
-          <div className="hero-bottom"><span>SCROLL TO EXPLORE</span><div className="scroll-line"><i/></div><span>01 — 08</span></div>
-        </section>
-
-        <section className="section-wrap about-section" id="about">
-          <SectionHeading number="01" eyebrow="A LITTLE INTRODUCTION" title="The person behind the sky."/>
-          <div className="about-layout">
-            <Reveal className="about-statement"><span className="big-quote">“</span><p>Curiosity is where every<br/>great journey <em>begins.</em></p><div className="statement-line"/><small>LANGIT AQILA ALAMBANA · 2026</small></Reveal>
-            <Reveal delay={0.12} className="about-details"><p className="body-lead">I'm Langit — a student with a growing interest in technology, programming, and the creative possibilities of games.</p><p className="body-muted">I enjoy learning how things work, experimenting with code, and discovering new ways to turn ideas into something interactive. This space is a small reflection of what I'm learning and where I hope to go.</p><div className="info-grid"><div><span>FULL NAME</span><strong>Langit Aqila Alambana</strong></div><div><span>KNOWN AS</span><strong>Langit</strong></div><div><span>BIRTHDAY</span><strong>6 December</strong></div><div><span>BASED IN</span><strong>Bogor, Indonesia</strong></div></div></Reveal>
-          </div>
-        </section>
-
-        <section className="section-wrap education-section" id="education">
-          <SectionHeading number="02" eyebrow="WHERE I'M LEARNING" title="My learning journey."/>
-          <div className="education-card glass-panel">
-            <div className="edu-year">2026 <span>— PRESENT</span></div>
-            <div className="edu-main"><div className="edu-icon"><GraduationCap size={24}/></div><div><h3>SMK Tunas Bangsa <em>(DECES)</em></h3><p>Computer and Network Engineering · Class X-TKJ 1</p><span className="edu-tag">VOCATIONAL HIGH SCHOOL</span></div></div>
-            <div className="edu-bottom"><div><span>FAVORITE SUBJECTS</span><strong>Mathematics <i/> English</strong></div><div><span>WHY THIS MAJOR?</span><strong>To deepen my knowledge of programming, computers, and technology.</strong></div><div><span>LOOKING AHEAD</span><strong>Higher education or a professional career.</strong></div></div>
-          </div>
-        </section>
-
-        <section className="section-wrap skills-section" id="skills">
-          <SectionHeading number="03" eyebrow="TOOLS I'M LEARNING" title="Curiosity in practice."/>
-          <div className="skills-grid">
-            {[
-              ['Mathematics','Very Good','Analytical thinking'],
-              ['Lua Programming','Intermediate','Game scripting'],
-              ['Python','Basic','Programming fundamentals'],
-              ['English','Learning','Communication']
-            ].map(([name, level, note], i) => <Reveal key={name} delay={i * 0.08}><div className="skill-row"><div className="skill-index">0{i+1}</div><div className="skill-info"><h3>{name}</h3><span>{note}</span></div><div className="skill-level">{level}<ArrowUpRight size={14}/></div></div></Reveal>)}
-          </div>
-        </section>
-
-        <section className="section-wrap achievements-section" id="achievements">
-          <SectionHeading number="04" eyebrow="MILESTONES & MOMENTS" title="Small steps, meaningful progress."/>
-          <div className="achievement-list">
-            <Reveal><div className="achievement-item"><div className="achievement-icon"><Trophy size={21}/></div><div><span>MATHEMATICS · CITY LEVEL</span><h3>3rd Place — Mathematics Competition</h3><p>A milestone that encouraged me to keep challenging my problem-solving skills.</p></div><span className="achievement-number">01</span></div></Reveal>
-            <Reveal delay={0.1}><div className="achievement-item"><div className="achievement-icon"><Sparkles size={21}/></div><div><span>MATHEMATICS · OLYMPIAD</span><h3>Olimpiade Madrasah Indonesia (OMI)</h3><p>Participant in the Mathematics category.</p></div><span className="achievement-number">02</span></div></Reveal>
-          </div>
-        </section>
-
-        <section className="section-wrap games-section" id="games">
-          <SectionHeading number="05" eyebrow="WORLDS I ENJOY" title="A few worlds I explore."/>
-          <p className="section-intro">Games are more than entertainment to me — they're places to discover systems, creativity, and new ideas.</p>
-          <div className="games-grid">
-            {games.map((game, i) => <Reveal key={game.name} delay={i * 0.1}><article className="game-card glass-panel"><div className="game-top"><span>GAME / 0{i+1}</span><Gamepad2 size={17}/></div><div className={`game-logo ${game.short === 'ROBLOX' ? 'roblox-logo' : ''}`}>{logoErrors.includes(game.name) ? <span className="logo-fallback">{game.fallback}</span> : <img src={game.logo} alt={`${game.name} logo`} onError={() => setLogoErrors(old => [...old, game.name])}/>}</div><div className="game-meta">{game.category}</div><h3>{game.name}</h3><p>{game.description}</p><div className="game-foot"><span>PERSONAL INTEREST</span><ArrowUpRight size={16}/></div></article></Reveal>)}
-          </div>
-        </section>
-
-        <section className="section-wrap projects-section" id="projects">
-          <SectionHeading number="06" eyebrow="EXPERIMENTS & IDEAS" title="Exploring and creating."/>
-          <div className="project-list">
-            <Reveal><article className="project-item"><div className="project-number">01</div><div className="project-content"><span>ROBLOX · LUA</span><h3>Roblox Scripts</h3><p>Exploring scripting and experimenting with interactive game systems in Roblox.</p></div><div className="project-symbol"><Code2 size={29}/></div></article></Reveal>
-            <Reveal><article className="project-item"><div className="project-number">02</div><div className="project-content"><span>GROWTOPIA · LUA</span><h3>Growtopia Scripts</h3><p>Learning through scripting experiments and exploring programming concepts.</p></div><div className="project-symbol"><Code2 size={29}/></div></article></Reveal>
-            <Reveal><article className="project-item"><div className="project-number">03</div><div className="project-content"><span>FUTURE PROJECT · GAME DEVELOPMENT</span><h3>An Original Online Game</h3><p>A future ambition to build an original game and bring a new idea to life.</p></div><div className="project-symbol"><Gamepad2 size={29}/></div></article></Reveal>
-          </div>
-        </section>
-
-        <section className="future-section">
-          <div className="future-inner section-wrap">
-            <Reveal><div className="section-kicker light-kicker"><span>07</span><i/> THE ROAD AHEAD</div><h2>The future<br/>I'm <em>building.</em></h2><p className="future-lead">Aiming to become a game developer — learning step by step, creating with purpose, and staying curious.</p></Reveal>
-            <Reveal delay={0.12}><div className="future-roadmap"><div className="roadmap-line"/><div className="roadmap-point"><span>NOW</span><strong>Build strong foundations</strong><small>Programming · Logic · Creativity</small></div><div className="roadmap-point"><span>NEXT</span><strong>Explore higher education</strong><small>UI · ITB · Technology</small></div><div className="roadmap-point"><span>IN FIVE YEARS</span><strong>Create an online game</strong><small>Game development · Independent creation</small></div></div></Reveal>
-          </div>
-        </section>
-
-        <section className="quote-section section-wrap">
-          <Reveal><div className="quote-mark">“</div><blockquote>May I never regret the choices I make today. Keep learning from the past, growing in the present, and creating for the future.</blockquote><span> A NOTE TO MY FUTURE SELF</span></Reveal>
-        </section>
-
-        <section className="section-wrap contact-section" id="contact">
-          <SectionHeading number="08" eyebrow="OPEN TO NEW CONNECTIONS" title="Let's connect."/>
-          <div className="contact-layout"><Reveal><p className="contact-copy">Every meaningful journey starts with a conversation. Feel free to reach out.</p><a className="email-link" href="mailto:langita119@gmail.com">langita119@gmail.com <ArrowUpRight size={18}/></a></Reveal><Reveal delay={0.12}><div className="social-list"><a href="https://www.instagram.com/langitalambanaa/" target="_blank" rel="noreferrer"><Instagram size={18}/><span>Instagram</span><b>@langitalambanaa</b><ArrowUpRight size={16}/></a><a href="https://www.tiktok.com/@ngitbackperform" target="_blank" rel="noreferrer"><span className="tiktok-mark">♪</span><span>TikTok</span><b>@ngitbackperform</b><ArrowUpRight size={16}/></a><a href="mailto:langita119@gmail.com"><Mail size={18}/><span>Email</span><b>Say hello</b><ArrowUpRight size={16}/></a></div></Reveal></div>
-        </section>
-      </main>
-
-      <footer className="footer"><div className="footer-top"><button className="footer-brand" onClick={() => goTo('Home')}>SKY<span>BEYOND THE LIMITS.</span></button><p>Designed to explore.<br/>Built to create.</p><button className="back-top" onClick={() => goTo('Home')}>BACK TO TOP <ArrowUp size={15}/></button></div><div className="footer-bottom"><span>© 2026 LANGIT AQILA ALAMBANA</span><span>BOGOR, INDONESIA</span><span>MADE WITH CURIOSITY <span className="tiny-star">✳</span></span></div></footer>
-
-      <div className={`music-player ${scrolled ? 'music-player-raised' : ''}`}>
-        <div className="music-art"><img src={albumArt} alt="My World 2.0 album cover" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}/></div>
-        <div className="music-info"><span>NOW PLAYING</span><strong>Overboard</strong><small>Justin Bieber ft. Jessica Jarrell</small><div className="music-progress"><input aria-label="Seek music" type="range" min="0" max="100" value={progress} onChange={e => seek(Number(e.target.value))} style={{'--progress': `${progress}%`} as React.CSSProperties}/><div className="time-row"><span>{formatTime(current)}</span><span>{formatTime(duration)}</span></div></div></div>
-        <button className="music-control" onClick={togglePlay} aria-label={playing ? 'Pause music' : 'Play music'}>{playing ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}</button>
-        <button className="music-mute" onClick={() => setMuted(!muted)} aria-label={muted ? 'Unmute' : 'Mute'}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
-        <div className="volume-wrap"><input aria-label="Volume" type="range" min="0" max="1" step="0.01" value={muted ? 0 : volume} onChange={e => {setVolume(Number(e.target.value)); setMuted(false)}}/></div>
-        <div className={`equalizer ${playing ? 'is-playing' : ''}`}><i/><i/><i/><i/></div>
-      </div>
-      <div className="mobile-player-hint"><Music2 size={13}/> OVERBOARD · JUSTIN BIEBER</div>
-    </div>
-  )
+  const [entered,setEntered]=useState(false),[playing,setPlaying]=useState(false),[muted,setMuted]=useState(false),[progress,setProgress]=useState(0),[duration,setDuration]=useState(0),[time,setTime]=useState(0)
+  const [menu,setMenu]=useState(false),[active,setActive]=useState('Home'),[scrolled,setScrolled]=useState(false)
+  const [badLogos,setBadLogos]=useState<string[]>([])
+  useEffect(()=>{const onScroll=()=>{setScrolled(window.scrollY>24);let current='Home';nav.forEach(n=>{const el=document.getElementById(n.toLowerCase());if(el&&el.getBoundingClientRect().top<window.innerHeight*.42)current=n});setActive(current)};window.addEventListener('scroll',onScroll,{passive:true});onScroll();return()=>window.removeEventListener('scroll',onScroll)},[])
+  useEffect(()=>{if(audio.current){audio.current.muted=muted}},[muted])
+  useEffect(()=>{const a=audio.current;if(!a)return;const tick=()=>{setTime(a.currentTime||0);setDuration(a.duration||0);setProgress(a.duration?a.currentTime/a.duration*100:0)};const end=()=>setPlaying(false);a.addEventListener('timeupdate',tick);a.addEventListener('loadedmetadata',tick);a.addEventListener('ended',end);return()=>{a.removeEventListener('timeupdate',tick);a.removeEventListener('loadedmetadata',tick);a.removeEventListener('ended',end)}},[])
+  const go=(name:string)=>{setMenu(false);document.getElementById(name.toLowerCase())?.scrollIntoView({behavior:reduce?'auto':'smooth'})}
+  const toggle=async()=>{const a=audio.current;if(!a)return;if(a.paused){try{await a.play();setPlaying(true)}catch{setPlaying(false)}}else{a.pause();setPlaying(false)}}
+  const fmt=(v:number)=>Number.isFinite(v)?Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'):'0:00'
+  const enter=async()=>{setEntered(true);setTimeout(()=>go('Home'),80);const a=audio.current;if(a){try{await a.play();setPlaying(true)}catch{setPlaying(false)}}}
+  return <div className="site-shell">
+    <audio ref={audio} src="/audio/Overboard.mp3" preload="metadata"/>
+    <div className="ambient ambient-a"/><div className="ambient ambient-b"/><div className="ambient ambient-c"/>
+    <AnimatePresence>{!entered&&<motion.div className="welcome-screen" initial={{opacity:1}} exit={{opacity:0,filter:'blur(12px)',scale:1.02}} transition={{duration:.8}}>
+      <div className="welcome-glow"/><div className="welcome-content"><span className="welcome-mark">S<span>K</span>Y</span><span className="welcome-kicker">A PERSONAL DIGITAL SPACE</span><h1>WELCOME TO<br/><em>MY SKY.</em></h1><p>Every horizon is the beginning of a new possibility.</p><motion.button className="button button-primary" onClick={enter} whileHover={{y:-3}} whileTap={{scale:.97}}>Enter experience <ArrowUpRight size={17}/></motion.button><small>SCROLL INTO MY WORLD</small></div><div className="welcome-foot"><span>LANGIT AQILA ALAMBANA</span><span>EST. 2026</span></div>
+    </motion.div>}</AnimatePresence>
+    <header className={'navbar glass '+(scrolled?'navbar-scrolled':'')}><button className="brand" onClick={()=>go('Home')}><span className="brand-icon">S.</span><span>SKY<small>PERSONAL PORTFOLIO</small></span></button><nav>{nav.map(n=><button key={n} className={active===n?'active':''} onClick={()=>go(n)}>{n}</button>)}</nav><button className="menu-toggle" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button></header>
+    <AnimatePresence>{menu&&<motion.div className="mobile-menu glass" initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}>{nav.map(n=><button key={n} onClick={()=>go(n)}>{n}<ArrowUpRight size={15}/></button>)}</motion.div>}</AnimatePresence>
+    <main>
+      <section className="hero section-wrap" id="home"><div className="hero-copy"><Reveal><span className="eyebrow"><i/> HELLO, I'M LANGIT</span></Reveal><Reveal delay={.08}><h1>Langit Aqila<br/><em>Alambana.</em></h1></Reveal><Reveal delay={.16}><p className="hero-role">ASPIRING GAME DEVELOPER <b>·</b> CODING ENTHUSIAST <b>·</b> STUDENT</p></Reveal><Reveal delay={.24}><p className="hero-desc">A curious mind exploring the worlds of programming, gaming, and technology — one idea at a time.</p></Reveal><Reveal delay={.32}><div className="hero-actions"><button className="button button-primary" onClick={()=>go('About')}>Explore my journey <ArrowDown size={16}/></button><button className="button button-ghost" onClick={()=>go('Projects')}>Discover projects <ArrowUpRight size={16}/></button></div></Reveal><div className="hero-meta"><span>BASED IN INDONESIA</span><span>01 — 08</span></div></div><Reveal delay={.2} className="hero-visual"><div className="hero-art glass"><div className="art-orbit orbit-a"/><div className="art-orbit orbit-b"/><div className="art-sun"/><div className="art-mountain mountain-a"/><div className="art-mountain mountain-b"/><div className="art-caption"><small>01 / THE BEGINNING</small><strong>Beyond the<br/><em>ordinary.</em></strong><span>FREEDOM · CURIOSITY · CREATION</span></div><span className="art-coordinate">06° 35' S<br/>106° 48' E</span><span className="art-spark">✳</span></div><div className="floating-chip glass"><Sparkles size={15}/> Curiosity in motion</div></Reveal></section>
+      <section className="section-wrap" id="about"><Heading n="01" kicker="A LITTLE INTRODUCTION" title="The person behind the sky."/><div className="about-grid"><Reveal className="quote-card glass"><span>“</span><h3>Curiosity is where every great journey <em>begins.</em></h3><small>LANGIT AQILA ALAMBANA · 2026</small></Reveal><Reveal className="about-copy"><p className="lead">I'm Langit — a student with a growing interest in technology, programming, and the creative possibilities of games.</p><p>I enjoy learning how things work, experimenting with code, and discovering new ways to turn ideas into something interactive. This space is a reflection of what I'm learning and where I hope to go.</p><div className="info-grid"><div><small>FULL NAME</small><b>Langit Aqila Alambana</b></div><div><small>KNOWN AS</small><b>Langit</b></div><div><small>BIRTHDAY</small><b>6 December</b></div><div><small>BASED IN</small><b>Bogor, Indonesia</b></div></div></Reveal></div></section>
+      <section className="section-wrap" id="education"><Heading n="02" kicker="WHERE I'M LEARNING" title="My learning journey."/><Reveal><article className="education-card glass"><div className="edu-year">2026 <span>— PRESENT</span></div><div className="edu-main"><div className="icon-tile"><GraduationCap/></div><div><h3>SMK Tunas Bangsa <em>(DECES)</em></h3><p>Computer and Network Engineering · Class X-TKJ 1</p><span className="tag">VOCATIONAL HIGH SCHOOL</span></div></div><div className="edu-bottom"><div><small>FAVORITE SUBJECTS</small><b>Mathematics · English</b></div><div><small>WHY THIS MAJOR?</small><b>To deepen my knowledge of programming, computers, and technology.</b></div><div><small>LOOKING AHEAD</small><b>Higher education or a professional career.</b></div></div></article></Reveal></section>
+      <section className="section-wrap" id="skills"><Heading n="03" kicker="TOOLS I'M LEARNING" title="Curiosity in practice."/><div className="skills-list">{[['01','Mathematics','Analytical thinking','Very Good'],['02','Lua Programming','Game scripting','Intermediate'],['03','Python','Programming fundamentals','Basic'],['04','English','Communication','Learning']].map(([n,name,note,level],i)=><Reveal key={name} delay={i*.06}><div className="skill-row glass"><span>{n}</span><div><h3>{name}</h3><small>{note}</small></div><b>{level}<ArrowUpRight size={15}/></b></div></Reveal>)}</div></section>
+      <section className="section-wrap" id="achievements"><Heading n="04" kicker="MILESTONES & MOMENTS" title="Small steps, meaningful progress."/><div className="achievement-list"><Reveal><article className="achievement glass"><div className="icon-tile"><Trophy/></div><div><small>MATHEMATICS · CITY LEVEL</small><h3>3rd Place — Mathematics Competition</h3><p>A milestone that encouraged me to keep challenging my problem-solving skills.</p></div><span>01</span></article></Reveal><Reveal delay={.1}><article className="achievement glass"><div className="icon-tile"><Sparkles/></div><div><small>MATHEMATICS · OLYMPIAD</small><h3>Olimpiade Madrasah Indonesia (OMI)</h3><p>Participant in the Mathematics category.</p></div><span>02</span></article></Reveal></div></section>
+      <section className="section-wrap" id="games"><Heading n="05" kicker="WORLDS I ENJOY" title="A few worlds I explore."/><p className="section-intro">Games are more than entertainment — they're places to discover systems, creativity, and new ideas.</p><div className="games-grid">{games.map((g,i)=><Reveal key={g.name} delay={i*.08}><article className="game-card glass"><div className="game-top"><small>GAME / 0{i+1}</small><Gamepad2 size={17}/></div><div className="game-logo">{badLogos.includes(g.name)?<span>{g.name.slice(0,2).toUpperCase()}</span>:<img src={g.logo} alt={g.name+' logo'} onError={()=>setBadLogos(old=>[...old,g.name])}/>}</div><small className="game-type">{g.type}</small><h3>{g.name}</h3><p>{g.text}</p><div className="game-foot">PERSONAL INTEREST <ArrowUpRight size={16}/></div></article></Reveal>)}</div></section>
+      <section className="section-wrap" id="projects"><Heading n="06" kicker="EXPERIMENTS & IDEAS" title="Exploring and creating."/><div className="project-list">{projects.map(([n,type,title,desc],i)=><Reveal key={n} delay={i*.07}><article className="project glass"><span className="project-num">{n}</span><div><small>{type}</small><h3>{title}</h3><p>{desc}</p></div><div className="project-icon">{i===2?<Gamepad2/>:<Code2/>}</div></article></Reveal>)}</div></section>
+      <section className="future-section"><div className="future-inner section-wrap"><Reveal><span className="eyebrow"><i/> 07 / THE ROAD AHEAD</span><h2>The future<br/>I'm <em>building.</em></h2><p>Aiming to become a game developer — learning step by step, creating with purpose, and staying curious.</p></Reveal><Reveal delay={.12}><div className="roadmap"><div><small>NOW</small><b>Build strong foundations</b><span>Programming · Logic · Creativity</span></div><div><small>NEXT</small><b>Explore higher education</b><span>UI · ITB · Technology</span></div><div><small>IN FIVE YEARS</small><b>Create an online game</b><span>Game development · Independent creation</span></div></div></Reveal></div></section>
+      <section className="section-wrap final-quote"><Reveal><span>“</span><blockquote>May I never regret the choices I make today. Keep learning from the past, growing in the present, and creating for the future.</blockquote><small>A NOTE TO MY FUTURE SELF</small></Reveal></section>
+      <section className="section-wrap" id="contact"><Heading n="08" kicker="OPEN TO NEW CONNECTIONS" title="Let's connect."/><div className="contact-grid"><Reveal><p className="lead">Every meaningful journey starts with a conversation. Feel free to reach out.</p><a className="email-link" href="mailto:langita119@gmail.com">langita119@gmail.com <ArrowUpRight/></a></Reveal><Reveal delay={.1}><div className="social-list"><a href="https://www.instagram.com/langitalambanaa/" target="_blank" rel="noreferrer"><Instagram/><span>Instagram</span><b>@langitalambanaa</b><ArrowUpRight/></a><a href="https://www.tiktok.com/@ngitbackperform" target="_blank" rel="noreferrer"><span className="tiktok">♪</span><span>TikTok</span><b>@ngitbackperform</b><ArrowUpRight/></a><a href="mailto:langita119@gmail.com"><Mail/><span>Email</span><b>Say hello</b><ArrowUpRight/></a><a href="https://github.com/Langit10" target="_blank" rel="noreferrer"><Github/><span>GitHub</span><b>Langit10</b><ArrowUpRight/></a></div></Reveal></div></section>
+    </main>
+    <footer className="footer"><div><button className="footer-brand" onClick={()=>go('Home')}>SKY<span>BEYOND THE LIMITS.</span></button><p>Designed to explore.<br/>Built to create.</p><button className="back-top" onClick={()=>go('Home')}>BACK TO TOP <ArrowUp size={15}/></button></div><small>© 2026 LANGIT AQILA ALAMBANA <span>MADE WITH CURIOSITY ✳</span></small></footer>
+    <div className="music-player glass"><img src="https://www.justinbiebermusic.com/wp-content/uploads/sites/1950/2019/11/release_201911_4854f936fa3c83b387853a7ab906b26cfd6d4366.jpg" alt="Album artwork"/><div className="music-info"><small>NOW PLAYING</small><b>Overboard</b><span>Justin Bieber ft. Jessica Jarrell</span><div className="track"><i style={{width:progress+'%'}}/></div><small className="track-time">{fmt(time)} / {fmt(duration)}</small></div><button onClick={toggle} aria-label={playing?'Pause':'Play'}>{playing?<Pause/>:<Play/>}</button><button onClick={()=>setMuted(!muted)} aria-label="Toggle volume">{muted?<VolumeX/>:<Volume2/>}</button></div>
+  </div>
 }
-
-export default App
