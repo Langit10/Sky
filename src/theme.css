@@ -1,11 +1,11 @@
 /* SF fonts (sama seperti test-website-2) */
-@font-face{font-family:"SF Web Text";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSText-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Text";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSText-Medium.woff") format("woff");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Text";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSText-Semibold.woff") format("woff");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Text";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSText-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Text";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSText-Heavy.woff") format("woff");font-weight:800;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Display";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSDisplay-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"SF Web Display";src:url("https://cdn.jsdelivr.net/gh/Langit10/test-website-2@2f0111e60386831b1ee130d0e6a8ac81b66bee87/fonts/SFNSDisplay-Heavy.woff") format("woff");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Text";src:url("../fonts/SFNSText-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Text";src:url("../fonts/SFNSText-Medium.woff") format("woff");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Text";src:url("../fonts/SFNSText-Semibold.woff") format("woff");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Text";src:url("../fonts/SFNSText-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Text";src:url("../fonts/SFNSText-Heavy.woff") format("woff");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Display";src:url("../fonts/SFNSDisplay-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"SF Web Display";src:url("../fonts/SFNSDisplay-Heavy.woff") format("woff");font-weight:800;font-style:normal;font-display:swap}
 :root{
 --font:"SF Web Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
 --font-display:"SF Web Display","SF Web Text",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
