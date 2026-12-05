@@ -17,11 +17,10 @@
 --d-bubble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23dff7ff' fill-opacity='.45' stroke='%2354d6e8' stroke-width='2'/%3E%3Cpath d='M11 17a10 10 0 0 1 8-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
-/* semua font -> SF */
-*,*::before,*::after{font-family:var(--font)!important}
-.hero-title,.welcome-content h1,.welcome-mark,.section-heading h2,.future-inner h2,.brand span,.footer-brand{font-family:var(--font-display)!important;font-weight:800!important}
-em{font-style:normal}.welcome-quote,.footer-top p{font-style:normal!important}
-body{-webkit-font-smoothing:antialiased}
+/* Semua tulisan menggunakan satu keluarga font SF */
+html,body,body *,body *::before,body *::after{
+  font-family:"SF Web Text",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif!important;
+}
 
 /* smooth */
 html{scrollbar-width:thin;scrollbar-color:#8ad7e7 transparent}
